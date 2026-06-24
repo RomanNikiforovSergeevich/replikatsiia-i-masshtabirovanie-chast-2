@@ -1,0 +1,69 @@
+version: '3.8'
+
+services:
+  books_db:
+    image: postgres:15-alpine
+    container_name: books_db
+    environment:
+      POSTGRES_DB: catalog_db
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: secret_password
+    ports:
+      - "5431:5432"
+    volumes:
+      - ./init_books.sql:/docker-entrypoint-initdb.d/init_books.sql
+
+
+  shops_db:
+    image: postgres:15-alpine
+    container_name: shops_db
+    environment:
+      POSTGRES_DB: shops_db
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: secret_password
+    ports:
+      - "5439:5432"
+
+  users_shard_1_master:
+    image: postgres:15-alpine
+    container_name: users_shard_1_master
+    environment:
+      POSTGRES_DB: users_shard_1
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: secret_password
+    ports:
+      - "5433:5432"
+
+  users_shard_1_slave:
+    image: postgres:15-alpine
+    container_name: users_shard_1_slave
+    environment:
+      POSTGRES_DB: users_shard_1
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: secret_password
+    ports:
+      - "5434:5432"
+    depends_on:
+      - users_shard_1_master
+
+  users_shard_2_master:
+    image: postgres:15-alpine
+    container_name: users_shard_2_master
+    environment:
+      POSTGRES_DB: users_shard_2
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: secret_password
+    ports:
+      - "5435:5432"
+
+  users_shard_2_slave:
+    image: postgres:15-alpine
+    container_name: users_shard_2_slave
+    environment:
+      POSTGRES_DB: users_shard_2
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: secret_password
+    ports:
+      - "5436:5432"
+    depends_on:
+      - users_shard_2_master
